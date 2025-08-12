@@ -1,0 +1,49 @@
+{
+  "model": "claude-3-5-sonnet-20241022",
+  
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew clean)",
+      "Bash(./gradlew build)",
+      "Bash(./gradlew assembleDebug)",
+      "Bash(./gradlew assembleRelease)",
+      "Bash(./gradlew test)",
+      "Bash(./gradlew connectedAndroidTest)",
+      "Bash(./gradlew detekt)",
+      "Bash(./gradlew installDebug)",
+      "Bash(./gradlew uninstallDebug)",
+      "Bash(adb logcat)",
+      "Bash(adb devices)",
+      "Bash(git *)"
+    ],
+    "deny": [
+      "Read(local.properties)",
+      "Read(keystore.jks)",
+      "Read(signing.properties)",
+      "Edit(gradle.properties)",
+      "Write(gradle.properties)"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  
+  "env": {
+    "ANDROID_COMPILE_SDK": "36",
+    "ANDROID_TARGET_SDK": "36", 
+    "ANDROID_MIN_SDK": "29",
+    "KOTLIN_JVM_TARGET": "11"
+  },
+  
+  "hooks": {
+    "PostEdit": {
+      "*.kt": "echo '📝 Kotlinファイル編集完了 - Detekt設定とCompose専用ルール準拠を確認してください'",
+      "*.xml": "echo '📝 XMLファイル編集完了 - 属性順序ルール（xmlns:android→android:id→android:name順）を確認してください'"
+    },
+    "PostWrite": {
+      "*.kt": "echo '🆕 Kotlinファイル作成完了 - MVI+Compose State Hoisting+Detektルールに従ってください'",
+      "*.xml": "echo '🆕 XMLファイル作成完了 - Android属性順序に従ってください'"
+    },
+    "PreToolUse": {
+      "Bash": "if [[ \"$CLAUDE_TOOL_ARGS\" == *\"gradlew detekt\"* ]]; then echo '🔍 Detekt静的解析を実行中...'; elif [[ \"$CLAUDE_TOOL_ARGS\" == *\"gradlew\"* ]]; then echo '🏗️ Gradleコマンド実行中...'; fi"
+    }
+  }
+}
