@@ -1,3 +1,26 @@
 <resources>
     <string name="app_name">SampleComposeMVI</string>
+    
+    <!-- MVI Sample App -->
+    <string name="app_title">MVI Sample App</string>
+    <string name="default_message">Hello Android!</string>
+    <string name="data_load_success_message">データを読み込みました！</string>
+    <string name="data_load_error">データ読み込みに失敗しました: %s</string>
+    <string name="counter_negative_error">カウンターは0以下にできません</string>
+    
+    <!-- Counter Section -->
+    <string name="counter_label">カウンター: %d</string>
+    <string name="button_decrement">-</string>
+    <string name="button_increment">+</string>
+    <string name="button_reset">リセット</string>
+    
+    <!-- Message Update Section -->
+    <string name="message_update_title">メッセージ更新</string>
+    <string name="new_message_label">新しいメッセージ</string>
+    <string name="button_update_message">メッセージ更新</string>
+    <string name="button_load_data">データ読み込み</string>
+    
+    <!-- Error Section -->
+    <string name="error_title">エラー</string>
+    <string name="button_clear_error">エラーを閉じる</string>
 </resources>

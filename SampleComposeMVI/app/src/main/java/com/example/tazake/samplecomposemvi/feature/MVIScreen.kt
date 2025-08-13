@@ -23,11 +23,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
+import com.example.tazake.samplecomposemvi.R
 import com.example.tazake.samplecomposemvi.ui.theme.SampleComposeMVITheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -85,7 +87,7 @@ private fun MVIScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "MVI Sample App",
+                    text = stringResource(R.string.app_title),
                     style = MaterialTheme.typography.headlineMedium,
                     textAlign = TextAlign.Center
                 )
@@ -93,14 +95,14 @@ private fun MVIScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = state.message,
+                    text = state.message.ifEmpty { stringResource(R.string.default_message) },
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center
                 )
             }
         }
 
-        if (state.isLoading) {
+        if (state.dataLoadResult.isLoading) {
             CircularProgressIndicator()
         }
 
@@ -113,7 +115,7 @@ private fun MVIScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "カウンター: ${state.counter}",
+                    text = stringResource(R.string.counter_label, state.counter),
                     style = MaterialTheme.typography.headlineSmall
                 )
 
@@ -125,19 +127,19 @@ private fun MVIScreen(
                     Button(
                         onClick = { onEvent(MVIUIEvent.DecrementCounter) }
                     ) {
-                        Text("-")
+                        Text(stringResource(R.string.button_decrement))
                     }
 
                     Button(
                         onClick = { onEvent(MVIUIEvent.IncrementCounter) }
                     ) {
-                        Text("+")
+                        Text(stringResource(R.string.button_increment))
                     }
 
                     Button(
                         onClick = { onEvent(MVIUIEvent.ResetCounter) }
                     ) {
-                        Text("リセット")
+                        Text(stringResource(R.string.button_reset))
                     }
                 }
             }
@@ -151,7 +153,7 @@ private fun MVIScreen(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "メッセージ更新",
+                    text = stringResource(R.string.message_update_title),
                     style = MaterialTheme.typography.titleMedium
                 )
 
@@ -160,7 +162,7 @@ private fun MVIScreen(
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { inputText = it },
-                    label = { Text("新しいメッセージ") },
+                    label = { Text(stringResource(R.string.new_message_label)) },
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -177,21 +179,22 @@ private fun MVIScreen(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("メッセージ更新")
+                        Text(stringResource(R.string.button_update_message))
                     }
 
                     Button(
                         onClick = { onEvent(MVIUIEvent.LoadData) },
                         modifier = Modifier.weight(1f),
-                        enabled = !state.isLoading
+                        enabled = !state.dataLoadResult.isLoading
                     ) {
-                        Text("データ読み込み")
+                        Text(stringResource(R.string.button_load_data))
                     }
                 }
             }
         }
 
-        state.errorMessage?.let { error ->
+        // データ読み込みエラー表示
+        state.dataLoadResult.getErrorOrNull()?.let { error ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -202,7 +205,7 @@ private fun MVIScreen(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(
-                        text = "エラー",
+                        text = stringResource(R.string.error_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
@@ -210,7 +213,10 @@ private fun MVIScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = error,
+                        text = stringResource(
+                            R.string.data_load_error,
+                            error.message ?: "Unknown error"
+                        ),
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
 
@@ -219,7 +225,42 @@ private fun MVIScreen(
                     Button(
                         onClick = { onEvent(MVIUIEvent.ClearError) }
                     ) {
-                        Text("エラーを閉じる")
+                        Text(stringResource(R.string.button_clear_error))
+                    }
+                }
+            }
+        }
+
+        // カウンターエラー表示
+        state.counterError?.let { error ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.error_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = stringResource(R.string.counter_negative_error),
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Button(
+                        onClick = { onEvent(MVIUIEvent.ClearError) }
+                    ) {
+                        Text(stringResource(R.string.button_clear_error))
                     }
                 }
             }

@@ -27,17 +27,19 @@ class MVIViewModel : ViewModel() {
 
     fun loadData() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true, errorMessage = null)
+            _state.value = _state.value.copy(
+                dataLoadResult = DataLoadResult.Loading,
+                counterError = null
+            )
             try {
                 delay(2000)
                 _state.value = _state.value.copy(
-                    isLoading = false,
+                    dataLoadResult = DataLoadResult.Success("データを読み込みました！"),
                     message = "データを読み込みました！"
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
-                    isLoading = false,
-                    errorMessage = "データ読み込みに失敗しました: ${e.message}"
+                    dataLoadResult = DataLoadResult.Error(e)
                 )
             }
         }
@@ -46,7 +48,7 @@ class MVIViewModel : ViewModel() {
     fun incrementCounter() {
         _state.value = _state.value.copy(
             counter = _state.value.counter + 1,
-            errorMessage = null
+            counterError = null
         )
     }
 
@@ -54,11 +56,11 @@ class MVIViewModel : ViewModel() {
         if (_state.value.counter > 0) {
             _state.value = _state.value.copy(
                 counter = _state.value.counter - 1,
-                errorMessage = null
+                counterError = null
             )
         } else {
             _state.value = _state.value.copy(
-                errorMessage = "カウンターは0以下にできません"
+                counterError = "カウンターは0以下にできません"
             )
         }
     }
@@ -66,18 +68,18 @@ class MVIViewModel : ViewModel() {
     fun resetCounter() {
         _state.value = _state.value.copy(
             counter = 0,
-            errorMessage = null
+            counterError = null
         )
     }
 
     fun updateMessage(newMessage: String) {
         _state.value = _state.value.copy(
             message = newMessage,
-            errorMessage = null
+            counterError = null
         )
     }
 
     fun clearError() {
-        _state.value = _state.value.copy(errorMessage = null)
+        _state.value = _state.value.copy(counterError = null)
     }
 }
