@@ -15,10 +15,10 @@ class MVIViewModel : ViewModel() {
 
     private val _state = MutableStateFlow(MVIState())
     val state: StateFlow<MVIState> = _state.asStateFlow()
-    
+
     private val _uiEvent = MutableSharedFlow<MVIUIEvent>()
     val uiEvent: SharedFlow<MVIUIEvent> = _uiEvent.asSharedFlow()
-    
+
     fun sendUIEvent(event: MVIUIEvent) {
         viewModelScope.launch {
             _uiEvent.emit(event)

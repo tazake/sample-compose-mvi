@@ -38,7 +38,6 @@ fun MVIScreen(
     modifier: Modifier = Modifier
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
-    var inputText by remember { mutableStateOf("") }
 
     LaunchedEffect(lifecycleOwner, viewModel) {
         viewModel.uiEvent
@@ -54,6 +53,21 @@ fun MVIScreen(
                 }
             }
     }
+
+    MVIScreen(
+        state = state,
+        onEvent = viewModel::sendUIEvent,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun MVIScreen(
+    state: MVIState,
+    onEvent: (MVIUIEvent) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var inputText by remember { mutableStateOf("") }
 
     Column(
         modifier = modifier
@@ -109,19 +123,19 @@ fun MVIScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
-                        onClick = { viewModel.sendUIEvent(MVIUIEvent.DecrementCounter) }
+                        onClick = { onEvent(MVIUIEvent.DecrementCounter) }
                     ) {
                         Text("-")
                     }
 
                     Button(
-                        onClick = { viewModel.sendUIEvent(MVIUIEvent.IncrementCounter) }
+                        onClick = { onEvent(MVIUIEvent.IncrementCounter) }
                     ) {
                         Text("+")
                     }
 
                     Button(
-                        onClick = { viewModel.sendUIEvent(MVIUIEvent.ResetCounter) }
+                        onClick = { onEvent(MVIUIEvent.ResetCounter) }
                     ) {
                         Text("リセット")
                     }
@@ -158,7 +172,7 @@ fun MVIScreen(
                 ) {
                     Button(
                         onClick = {
-                            viewModel.sendUIEvent(MVIUIEvent.UpdateMessage(inputText))
+                            onEvent(MVIUIEvent.UpdateMessage(inputText))
                             inputText = ""
                         },
                         modifier = Modifier.weight(1f)
@@ -167,7 +181,7 @@ fun MVIScreen(
                     }
 
                     Button(
-                        onClick = { viewModel.sendUIEvent(MVIUIEvent.LoadData) },
+                        onClick = { onEvent(MVIUIEvent.LoadData) },
                         modifier = Modifier.weight(1f),
                         enabled = !state.isLoading
                     ) {
@@ -203,7 +217,7 @@ fun MVIScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Button(
-                        onClick = { viewModel.sendUIEvent(MVIUIEvent.ClearError) }
+                        onClick = { onEvent(MVIUIEvent.ClearError) }
                     ) {
                         Text("エラーを閉じる")
                     }
@@ -222,7 +236,7 @@ private fun MVIScreenPreview() {
                 message = "プレビューメッセージ",
                 counter = 5
             ),
-            viewModel = MVIViewModel()
+            onEvent = {}
         )
     }
 }
