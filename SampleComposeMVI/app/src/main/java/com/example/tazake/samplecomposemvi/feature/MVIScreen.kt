@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,16 +26,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.flowWithLifecycle
 import com.example.tazake.samplecomposemvi.ui.theme.SampleComposeMVITheme
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun MVIScreen(
     state: MVIState,
-    onEvent: (MVIUIEvent) -> Unit,
+    viewModel: MVIViewModel,
     modifier: Modifier = Modifier
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
     var inputText by remember { mutableStateOf("") }
-    
+
+    LaunchedEffect(lifecycleOwner, viewModel) {
+        viewModel.uiEvent
+            .flowWithLifecycle(lifecycleOwner.lifecycle)
+            .collectLatest { event ->
+                when (event) {
+                    is MVIUIEvent.LoadData -> viewModel.loadData()
+                    is MVIUIEvent.IncrementCounter -> viewModel.incrementCounter()
+                    is MVIUIEvent.DecrementCounter -> viewModel.decrementCounter()
+                    is MVIUIEvent.ResetCounter -> viewModel.resetCounter()
+                    is MVIUIEvent.UpdateMessage -> viewModel.updateMessage(event.newMessage)
+                    is MVIUIEvent.ClearError -> viewModel.clearError()
+                }
+            }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -55,9 +75,9 @@ fun MVIScreen(
                     style = MaterialTheme.typography.headlineMedium,
                     textAlign = TextAlign.Center
                 )
-                
+
                 Spacer(modifier = Modifier.height(8.dp))
-                
+
                 Text(
                     text = state.message,
                     style = MaterialTheme.typography.bodyLarge,
@@ -65,11 +85,11 @@ fun MVIScreen(
                 )
             }
         }
-        
+
         if (state.isLoading) {
             CircularProgressIndicator()
         }
-        
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -82,33 +102,33 @@ fun MVIScreen(
                     text = "カウンター: ${state.counter}",
                     style = MaterialTheme.typography.headlineSmall
                 )
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
-                
+
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
-                        onClick = { onEvent(MVIUIEvent.DecrementCounter) }
+                        onClick = { viewModel.sendUIEvent(MVIUIEvent.DecrementCounter) }
                     ) {
                         Text("-")
                     }
-                    
+
                     Button(
-                        onClick = { onEvent(MVIUIEvent.IncrementCounter) }
+                        onClick = { viewModel.sendUIEvent(MVIUIEvent.IncrementCounter) }
                     ) {
                         Text("+")
                     }
-                    
+
                     Button(
-                        onClick = { onEvent(MVIUIEvent.ResetCounter) }
+                        onClick = { viewModel.sendUIEvent(MVIUIEvent.ResetCounter) }
                     ) {
                         Text("リセット")
                     }
                 }
             }
         }
-        
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -120,34 +140,34 @@ fun MVIScreen(
                     text = "メッセージ更新",
                     style = MaterialTheme.typography.titleMedium
                 )
-                
+
                 Spacer(modifier = Modifier.height(8.dp))
-                
+
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { inputText = it },
                     label = { Text("新しいメッセージ") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                
+
                 Spacer(modifier = Modifier.height(8.dp))
-                
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
-                        onClick = { 
-                            onEvent(MVIUIEvent.UpdateMessage(inputText))
+                        onClick = {
+                            viewModel.sendUIEvent(MVIUIEvent.UpdateMessage(inputText))
                             inputText = ""
                         },
                         modifier = Modifier.weight(1f)
                     ) {
                         Text("メッセージ更新")
                     }
-                    
+
                     Button(
-                        onClick = { onEvent(MVIUIEvent.LoadData) },
+                        onClick = { viewModel.sendUIEvent(MVIUIEvent.LoadData) },
                         modifier = Modifier.weight(1f),
                         enabled = !state.isLoading
                     ) {
@@ -156,7 +176,7 @@ fun MVIScreen(
                 }
             }
         }
-        
+
         state.errorMessage?.let { error ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -172,18 +192,18 @@ fun MVIScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
-                    
+
                     Spacer(modifier = Modifier.height(8.dp))
-                    
+
                     Text(
                         text = error,
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
-                    
+
                     Spacer(modifier = Modifier.height(8.dp))
-                    
+
                     Button(
-                        onClick = { onEvent(MVIUIEvent.ClearError) }
+                        onClick = { viewModel.sendUIEvent(MVIUIEvent.ClearError) }
                     ) {
                         Text("エラーを閉じる")
                     }
@@ -202,7 +222,7 @@ private fun MVIScreenPreview() {
                 message = "プレビューメッセージ",
                 counter = 5
             ),
-            onEvent = {}
+            viewModel = MVIViewModel()
         )
     }
 }

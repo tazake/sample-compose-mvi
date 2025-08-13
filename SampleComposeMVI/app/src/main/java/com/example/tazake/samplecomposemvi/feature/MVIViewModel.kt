@@ -3,8 +3,11 @@ package com.example.tazake.samplecomposemvi.feature
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -12,19 +15,17 @@ class MVIViewModel : ViewModel() {
 
     private val _state = MutableStateFlow(MVIState())
     val state: StateFlow<MVIState> = _state.asStateFlow()
-
-    fun handleUIEvent(event: MVIUIEvent) {
-        when (event) {
-            is MVIUIEvent.LoadData -> loadData()
-            is MVIUIEvent.IncrementCounter -> incrementCounter()
-            is MVIUIEvent.DecrementCounter -> decrementCounter()
-            is MVIUIEvent.ResetCounter -> resetCounter()
-            is MVIUIEvent.UpdateMessage -> updateMessage(event.newMessage)
-            is MVIUIEvent.ClearError -> clearError()
+    
+    private val _uiEvent = MutableSharedFlow<MVIUIEvent>()
+    val uiEvent: SharedFlow<MVIUIEvent> = _uiEvent.asSharedFlow()
+    
+    fun sendUIEvent(event: MVIUIEvent) {
+        viewModelScope.launch {
+            _uiEvent.emit(event)
         }
     }
 
-    private fun loadData() {
+    fun loadData() {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, errorMessage = null)
             try {
@@ -42,14 +43,14 @@ class MVIViewModel : ViewModel() {
         }
     }
 
-    private fun incrementCounter() {
+    fun incrementCounter() {
         _state.value = _state.value.copy(
             counter = _state.value.counter + 1,
             errorMessage = null
         )
     }
 
-    private fun decrementCounter() {
+    fun decrementCounter() {
         if (_state.value.counter > 0) {
             _state.value = _state.value.copy(
                 counter = _state.value.counter - 1,
@@ -62,21 +63,21 @@ class MVIViewModel : ViewModel() {
         }
     }
 
-    private fun resetCounter() {
+    fun resetCounter() {
         _state.value = _state.value.copy(
             counter = 0,
             errorMessage = null
         )
     }
 
-    private fun updateMessage(newMessage: String) {
+    fun updateMessage(newMessage: String) {
         _state.value = _state.value.copy(
             message = newMessage,
             errorMessage = null
         )
     }
 
-    private fun clearError() {
+    fun clearError() {
         _state.value = _state.value.copy(errorMessage = null)
     }
 }
